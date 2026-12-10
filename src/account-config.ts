@@ -227,7 +227,7 @@ function readConfig(auth: AuthContext): ConfigFile | undefined | Unreadable {
   return file.default_account === undefined || typeof file.default_account === "string" ? file : new Unreadable("shape");
 }
 
-/** The parsed file when it is a JSON object, numbers keeping their digits; undefined when there is no file, or why it can't be used. */
+/** The parsed file when it is a JSON object, numbers keeping their digits and any UTF-8 byte-order mark dropped; undefined when there is no file, or why it can't be used. */
 function readJsonObject(auth: AuthContext): ConfigFile | undefined | Unreadable {
   let text: string;
   try {
@@ -237,7 +237,8 @@ function readJsonObject(auth: AuthContext): ConfigFile | undefined | Unreadable 
   }
   let file: unknown;
   try {
-    file = parseReply(text);
+    // An editor may save the file in UTF-8 with a byte-order mark, such as PowerShell 5 or older Notepad.
+    file = parseReply(text.startsWith("\uFEFF") ? text.slice(1) : text);
   } catch {
     return new Unreadable("json");
   }

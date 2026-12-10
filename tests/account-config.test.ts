@@ -269,6 +269,13 @@ describe("the trade settings", () => {
     }
   });
 
+  test("[TSAF-004] a config file saved in UTF-8 with a byte-order mark, as PowerShell 5 and older Notepad save it, is read", () => {
+    const { auth, settings } = settingsFrom(`\uFEFF${JSON.stringify({ default_account: "ROT90000002", real_trading: true, max_stake: "50.00" })}`);
+    expect(settings).toMatchObject({ realTrading: true, maxStake: "50.00" });
+    expect(readSavedAccount(auth)).toEqual({ id: "ROT90000002" });
+    expect(() => checkConfigSavable(auth)).not.toThrow();
+  });
+
   test("[TSAF-003] the stake limit in effect is the amount, the default when unset, no limit or invalid", () => {
     expect(stakeLimitInEffect("50.00")).toBe("50.00");
     expect(stakeLimitInEffect(undefined)).toBe(DEFAULT_MAX_STAKE);
